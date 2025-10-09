@@ -1,5 +1,4 @@
-import { seedTransactions } from 'shared/data';
-import type { TransactionDTO } from 'shared/types';
+import { seedTransactions, type TransactionDTO } from 'shared';
 
 function normalizeSeedData(): TransactionDTO[] {
   return seedTransactions.map((transaction) => ({
