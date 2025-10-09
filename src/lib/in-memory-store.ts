@@ -1,8 +1,8 @@
-import type { TransactionDTO } from 'shared';
-import seedTransactions from '../../../home/src/data/mock-transactions.json';
+import { seedTransactions } from 'shared/data';
+import type { TransactionDTO } from 'shared/types';
 
 function normalizeSeedData(): TransactionDTO[] {
-  return (seedTransactions as TransactionDTO[]).map((transaction) => ({
+  return seedTransactions.map((transaction) => ({
     ...transaction,
     attachment: transaction.attachment ?? undefined,
   }));

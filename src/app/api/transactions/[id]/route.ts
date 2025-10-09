@@ -5,65 +5,71 @@ import { handleCorsPreflight, withCors } from '@/lib/cors';
 
 const transactionsService = makeTransactionsService();
 
-function handleError(error: unknown) {
+function handleError(request: Request, error: unknown) {
   if (error instanceof ValidationError) {
     return withCors(
       NextResponse.json({ message: error.message }, { status: 400 }),
+      request,
     );
   }
 
   if (error instanceof NotFoundError) {
     return withCors(
       NextResponse.json({ message: error.message }, { status: 404 }),
+      request,
     );
   }
 
   console.error('[transaction:id] Unexpected error:', error);
   return withCors(
     NextResponse.json({ message: 'Unexpected error' }, { status: 500 }),
+    request,
   );
 }
 
 export async function GET(
-  _request: Request,
-  context: { params: { id: string } },
+  request: Request,
+  context: { params: Promise<{ id: string }> },
 ) {
   try {
-    const transaction = await transactionsService.getById(context.params.id);
-    return withCors(NextResponse.json(transaction, { status: 200 }));
+    const { id } = await context.params;
+    const transaction = await transactionsService.getById(id);
+    return withCors(NextResponse.json(transaction, { status: 200 }), request);
   } catch (error) {
-    return handleError(error);
+    return handleError(request, error);
   }
 }
 
 export async function PUT(
   request: Request,
-  context: { params: { id: string } },
+  context: { params: Promise<{ id: string }> },
 ) {
   try {
     const payload = await request.json();
+    const { id } = await context.params;
     const transaction = await transactionsService.update({
       ...payload,
-      id: context.params.id,
+      id,
     });
-    return withCors(NextResponse.json(transaction, { status: 200 }));
+    return withCors(NextResponse.json(transaction, { status: 200 }), request);
   } catch (error) {
-    return handleError(error);
+    return handleError(request, error);
   }
 }
 
 export async function DELETE(
-  _request: Request,
-  context: { params: { id: string } },
+  request: Request,
+  context: { params: Promise<{ id: string }> },
 ) {
   try {
-    const removed = await transactionsService.delete(context.params.id);
-    return withCors(NextResponse.json(removed, { status: 200 }));
+    const { id } = await context.params;
+    const removed = await transactionsService.delete(id);
+    return withCors(NextResponse.json(removed, { status: 200 }), request);
   } catch (error) {
-    return handleError(error);
+    return handleError(request, error);
   }
 }
 
-export async function OPTIONS() {
-  return handleCorsPreflight();
+export async function OPTIONS(request: Request) {
+  return handleCorsPreflight(request);
 }

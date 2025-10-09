@@ -5,40 +5,43 @@ import { handleCorsPreflight, withCors } from '@/lib/cors';
 
 const transactionsService = makeTransactionsService();
 
-function handleError(error: unknown) {
+function handleError(request: Request, error: unknown) {
   if (error instanceof ValidationError) {
     return withCors(
       NextResponse.json({ message: error.message }, { status: 400 }),
+      request,
     );
   }
 
   if (error instanceof NotFoundError) {
     return withCors(
       NextResponse.json({ message: error.message }, { status: 404 }),
+      request,
     );
   }
 
   console.error('[transactions] Unexpected error:', error);
   return withCors(
     NextResponse.json({ message: 'Unexpected error' }, { status: 500 }),
+    request,
   );
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   const transactions = await transactionsService.list();
-  return withCors(NextResponse.json(transactions, { status: 200 }));
+  return withCors(NextResponse.json(transactions, { status: 200 }), request);
 }
 
 export async function POST(request: Request) {
   try {
     const payload = await request.json();
     const transaction = await transactionsService.create(payload);
-    return withCors(NextResponse.json(transaction, { status: 201 }));
+    return withCors(NextResponse.json(transaction, { status: 201 }), request);
   } catch (error) {
-    return handleError(error);
+    return handleError(request, error);
   }
 }
 
-export async function OPTIONS() {
-  return handleCorsPreflight();
+export async function OPTIONS(request: Request) {
+  return handleCorsPreflight(request);
 }
