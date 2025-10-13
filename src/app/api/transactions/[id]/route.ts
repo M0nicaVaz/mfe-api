@@ -36,7 +36,7 @@ export const GET = withAuth(async (
 ) => {
   try {
     const { id } = await context.params;
-    const transaction = await transactionsService.getById(id);
+    const transaction = await transactionsService.getById(id, request.user.userId);
     return withCors(NextResponse.json(transaction, { status: 200 }), request);
   } catch (error) {
     return handleError(request, error);
@@ -53,7 +53,7 @@ export const PUT = withAuth(async (
     const transaction = await transactionsService.update({
       ...payload,
       id,
-    });
+    }, request.user.userId);
     return withCors(NextResponse.json(transaction, { status: 200 }), request);
   } catch (error) {
     return handleError(request, error);
@@ -66,7 +66,7 @@ export const DELETE = withAuth(async (
 ) => {
   try {
     const { id } = await context.params;
-    const removed = await transactionsService.delete(id);
+    const removed = await transactionsService.delete(id, request.user.userId);
     return withCors(NextResponse.json(removed, { status: 200 }), request);
   } catch (error) {
     return handleError(request, error);
