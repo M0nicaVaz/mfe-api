@@ -3,6 +3,8 @@ import { makeTransactionsService } from '@/factories/transactionsServiceFactory'
 import { NotFoundError, ValidationError } from '@/lib/errors';
 import { handleCorsPreflight, withCors } from '@/lib/cors';
 
+export const runtime = 'nodejs';
+
 const transactionsService = makeTransactionsService();
 
 function handleError(request: Request, error: unknown) {
