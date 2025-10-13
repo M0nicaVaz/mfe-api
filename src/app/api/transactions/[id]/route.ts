@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { makeTransactionsService } from '@/factories/transactionsServiceFactory';
 import { NotFoundError, ValidationError } from '@/lib/errors';
 import { handleCorsPreflight, withCors } from '@/lib/cors';
+import { withAuth } from '@/lib/authMiddleware';
 
 export const runtime = 'nodejs';
 
@@ -29,10 +30,10 @@ function handleError(request: Request, error: unknown) {
   );
 }
 
-export async function GET(
-  request: Request,
+export const GET = withAuth(async (
+  request,
   context: { params: Promise<{ id: string }> },
-) {
+) => {
   try {
     const { id } = await context.params;
     const transaction = await transactionsService.getById(id);
@@ -40,12 +41,12 @@ export async function GET(
   } catch (error) {
     return handleError(request, error);
   }
-}
+});
 
-export async function PUT(
-  request: Request,
+export const PUT = withAuth(async (
+  request,
   context: { params: Promise<{ id: string }> },
-) {
+) => {
   try {
     const payload = await request.json();
     const { id } = await context.params;
@@ -57,12 +58,12 @@ export async function PUT(
   } catch (error) {
     return handleError(request, error);
   }
-}
+});
 
-export async function DELETE(
-  request: Request,
+export const DELETE = withAuth(async (
+  request,
   context: { params: Promise<{ id: string }> },
-) {
+) => {
   try {
     const { id } = await context.params;
     const removed = await transactionsService.delete(id);
@@ -70,7 +71,7 @@ export async function DELETE(
   } catch (error) {
     return handleError(request, error);
   }
-}
+});
 
 export async function OPTIONS(request: Request) {
   return handleCorsPreflight(request);
