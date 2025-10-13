@@ -12,33 +12,49 @@ function handleError(request: Request, error: unknown) {
   if (error instanceof ValidationError) {
     return withCors(
       NextResponse.json({ message: error.message }, { status: 400 }),
-      request,
+      request
     );
   }
 
   if (error instanceof NotFoundError) {
     return withCors(
       NextResponse.json({ message: error.message }, { status: 404 }),
-      request,
+      request
     );
   }
 
   console.error('[transactions] Unexpected error:', error);
   return withCors(
     NextResponse.json({ message: 'Unexpected error' }, { status: 500 }),
-    request,
+    request
+  );
+}
+
+function handleUnauthorized(request: Request) {
+  return withCors(
+    NextResponse.json({ message: 'Token inválido' }, { status: 401 }),
+    request
   );
 }
 
 export const GET = withAuth(async (request) => {
-  const transactions = await transactionsService.list(request.user.userId);
+  if (!request.user) {
+    return handleUnauthorized(request);
+  }
+  const transactions = transactionsService.list(request.user.userId);
   return withCors(NextResponse.json(transactions, { status: 200 }), request);
 });
 
 export const POST = withAuth(async (request) => {
   try {
     const payload = await request.json();
-    const transaction = await transactionsService.create(payload, request.user.userId);
+    if (!request.user) {
+      return handleUnauthorized(request);
+    }
+    const transaction = transactionsService.create(
+      payload,
+      request.user.userId
+    );
     return withCors(NextResponse.json(transaction, { status: 201 }), request);
   } catch (error) {
     return handleError(request, error);

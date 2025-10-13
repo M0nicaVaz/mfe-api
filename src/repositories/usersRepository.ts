@@ -13,7 +13,7 @@ function rowToUser(row: unknown): User {
 }
 
 export function toUserDTO(user: User): UserDTO {
-  const { password, ...userWithoutPassword } = user;
+  const { ...userWithoutPassword } = user;
   return userWithoutPassword;
 }
 

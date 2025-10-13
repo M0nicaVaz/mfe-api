@@ -1,7 +1,12 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { UsersRepository, toUserDTO } from '@/repositories/usersRepository';
-import type { RegisterInput, LoginInput, AuthResponse, JWTPayload } from '@/types/auth';
+import type {
+  RegisterInput,
+  LoginInput,
+  AuthResponse,
+  JWTPayload,
+} from '@/types/auth';
 import { ValidationError } from '@/lib/errors';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-in-production';
@@ -74,7 +79,7 @@ export class AuthService {
   verifyToken(token: string): JWTPayload {
     try {
       return jwt.verify(token, JWT_SECRET) as JWTPayload;
-    } catch (error) {
+    } catch {
       throw new ValidationError('Token inválido ou expirado');
     }
   }
