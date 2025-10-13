@@ -40,26 +40,27 @@ function normalizeDate(date: string | undefined, fallback: string): string {
 export class TransactionsService {
   constructor(private readonly repository: TransactionsRepository) {}
 
-  list(): TransactionDTO[] {
-    return this.repository.findMany();
+  list(userId: string): TransactionDTO[] {
+    return this.repository.findManyByUserId(userId);
   }
 
-  getById(id: string): TransactionDTO {
-    const transaction = this.repository.findById(id);
+  getById(id: string, userId: string): TransactionDTO {
+    const transaction = this.repository.findById(id, userId);
     if (!transaction) {
       throw new NotFoundError('Transaction not found');
     }
     return transaction;
   }
 
-  create(input: TransactionCreateInput): TransactionDTO {
+  create(input: TransactionCreateInput, userId: string): TransactionDTO {
     assertValidCreateInput(input);
 
     const direction =
       input.direction ?? inferDirectionFromType(input.type);
 
-    const transaction: TransactionDTO = {
+    const transaction: TransactionDTO & { userId: string } = {
       id: input.id ?? crypto.randomUUID(),
+      userId,
       clientId: input.clientId,
       amount: input.amount,
       date: normalizeDate(input.date, new Date().toISOString()),
@@ -71,8 +72,8 @@ export class TransactionsService {
     return this.repository.create(transaction);
   }
 
-  update(input: TransactionUpdateInput): TransactionDTO {
-    const existing = this.repository.findById(input.id);
+  update(input: TransactionUpdateInput, userId: string): TransactionDTO {
+    const existing = this.repository.findById(input.id, userId);
     if (!existing) {
       throw new NotFoundError('Transaction not found');
     }
@@ -82,9 +83,10 @@ export class TransactionsService {
       input.direction ??
       (input.type ? inferDirectionFromType(input.type) : existing.direction);
 
-    const updated: TransactionDTO = {
+    const updated: TransactionDTO & { userId: string } = {
       ...existing,
       ...input,
+      userId,
       type: nextType,
       direction: nextDirection,
       date: normalizeDate(input.date, existing.date),
@@ -94,8 +96,8 @@ export class TransactionsService {
     return this.repository.replace(updated);
   }
 
-  delete(id: string): TransactionDTO {
-    const removed = this.repository.delete(id);
+  delete(id: string, userId: string): TransactionDTO {
+    const removed = this.repository.delete(id, userId);
     if (!removed) {
       throw new NotFoundError('Transaction not found');
     }

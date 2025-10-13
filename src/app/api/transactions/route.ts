@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import { makeTransactionsService } from '@/factories/transactionsServiceFactory';
 import { NotFoundError, ValidationError } from '@/lib/errors';
 import { handleCorsPreflight, withCors } from '@/lib/cors';
+import { withAuth } from '@/lib/authMiddleware';
+
+export const runtime = 'nodejs';
 
 const transactionsService = makeTransactionsService();
 
@@ -27,20 +30,20 @@ function handleError(request: Request, error: unknown) {
   );
 }
 
-export async function GET(request: Request) {
-  const transactions = await transactionsService.list();
+export const GET = withAuth(async (request) => {
+  const transactions = await transactionsService.list(request.user.userId);
   return withCors(NextResponse.json(transactions, { status: 200 }), request);
-}
+});
 
-export async function POST(request: Request) {
+export const POST = withAuth(async (request) => {
   try {
     const payload = await request.json();
-    const transaction = await transactionsService.create(payload);
+    const transaction = await transactionsService.create(payload, request.user.userId);
     return withCors(NextResponse.json(transaction, { status: 201 }), request);
   } catch (error) {
     return handleError(request, error);
   }
-}
+});
 
 export async function OPTIONS(request: Request) {
   return handleCorsPreflight(request);
